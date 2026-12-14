@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
 from app.optimizer import OptimizationError, optimize_portfolio
@@ -25,6 +26,12 @@ app = FastAPI(
 
 class PortfolioResponse(BaseModel):
     optimal_portfolio: dict[str, float]
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """Send whoever opens the service in a browser to the interactive docs."""
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")

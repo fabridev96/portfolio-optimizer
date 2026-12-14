@@ -158,7 +158,7 @@ curl -X POST http://localhost:8080/optimize-portfolio \
 ## Pruebas
 
 ```bash
-pytest -q        # 26 pruebas: optimizador y API
+pytest -q        # 27 pruebas: optimizador y API
 ruff check .     # linter
 ```
 

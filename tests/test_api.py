@@ -21,6 +21,12 @@ def test_health():
     assert client.get("/health").json() == {"status": "ok"}
 
 
+def test_root_redirects_to_the_docs():
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "/docs"
+
+
 def test_returns_the_optimal_portfolio(csv_bytes, returns):
     response = post(csv_bytes)
 
