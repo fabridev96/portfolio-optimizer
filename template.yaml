@@ -1,0 +1,35 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Portfolio optimizer API. FastAPI container on AWS Lambda behind a public Function URL.
+
+Resources:
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Architectures: [x86_64]
+      # More memory also means more CPU, which shortens cold starts and solves.
+      MemorySize: 2048
+      Timeout: 30
+      Environment:
+        Variables:
+          AWS_LWA_READINESS_CHECK_PATH: /health
+      FunctionUrlConfig:
+        AuthType: NONE
+      Events:
+        # Calls GET /health every 5 minutes so that one environment stays warm
+        # and whoever tries the service does not wait for a cold start.
+        KeepWarm:
+          Type: Schedule
+          Properties:
+            Schedule: rate(5 minutes)
+            Input: '{"version":"2.0","routeKey":"$default","rawPath":"/health","rawQueryString":"","headers":{"host":"keep-warm.internal","user-agent":"keep-warm"},"requestContext":{"accountId":"anonymous","apiId":"keep-warm","domainName":"keep-warm.internal","domainPrefix":"keep-warm","http":{"method":"GET","path":"/health","protocol":"HTTP/1.1","sourceIp":"127.0.0.1","userAgent":"keep-warm"},"requestId":"keep-warm","routeKey":"$default","stage":"$default","time":"01/Jan/2026:00:00:00 +0000","timeEpoch":1767225600000},"isBase64Encoded":false}'
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: .
+      DockerTag: latest
+
+Outputs:
+  ServiceUrl:
+    Description: Public URL of the service.
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl
